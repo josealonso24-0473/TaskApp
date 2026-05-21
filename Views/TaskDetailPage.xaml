@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TaskApp.ViewModels"
+             x:Class="TaskApp.Views.TaskDetailPage"
+             x:DataType="vm:TaskDetailViewModel"
+             Title="{Binding Title}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="PrimaryColor">#1A1A2E</Color>
+            <Color x:Key="AccentColor">#E94560</Color>
+            <Color x:Key="CardColor">#16213E</Color>
+            <Color x:Key="TextPrimary">#EAEAEA</Color>
+            <Color x:Key="TextSecondary">#8892B0</Color>
+            <Color x:Key="InputBg">#0F3460</Color>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid BackgroundColor="{StaticResource PrimaryColor}">
+
+        <ScrollView>
+            <VerticalStackLayout Padding="24,32" Spacing="20">
+
+                <!-- Title -->
+                <Label Text="{Binding Title}"
+                       FontSize="26"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource AccentColor}" />
+
+                <!-- ── Nombre ── -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="NOMBRE DE LA TAREA *"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextSecondary}"
+                           CharacterSpacing="1.5" />
+                    <Border BackgroundColor="{StaticResource InputBg}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="16,4">
+                        <Entry Text="{Binding Name}"
+                               Placeholder="Ej: Estudiar para el examen"
+                               PlaceholderColor="{StaticResource TextSecondary}"
+                               TextColor="{StaticResource TextPrimary}"
+                               FontSize="15"
+                               BackgroundColor="Transparent"
+                               ReturnType="Next" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- ── Descripción ── -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="DESCRIPCIÓN"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextSecondary}"
+                           CharacterSpacing="1.5" />
+                    <Border BackgroundColor="{StaticResource InputBg}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="16,8">
+                        <Editor Text="{Binding Description}"
+                                Placeholder="Agrega más detalles sobre esta tarea..."
+                                PlaceholderColor="{StaticResource TextSecondary}"
+                                TextColor="{StaticResource TextPrimary}"
+                                FontSize="14"
+                                BackgroundColor="Transparent"
+                                AutoSize="TextChanges"
+                                MinimumHeightRequest="100" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- ── Completada ── -->
+                <Border BackgroundColor="{StaticResource CardColor}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="16,12">
+                    <HorizontalStackLayout Spacing="16">
+                        <CheckBox IsChecked="{Binding IsCompleted}"
+                                  Color="{StaticResource AccentColor}"
+                                  VerticalOptions="Center" />
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Marcar como completada"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="La tarea aparecerá tachada en la lista"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- ── Loading indicator ── -->
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="{StaticResource AccentColor}"
+                                   HorizontalOptions="Center" />
+
+                <!-- ── Buttons ── -->
+                <VerticalStackLayout Spacing="12" Margin="0,8,0,0">
+
+                    <!-- Guardar -->
+                    <Button Text="Guardar Tarea"
+                            Command="{Binding SaveCommand}"
+                            BackgroundColor="{StaticResource AccentColor}"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="15"
+                            CornerRadius="12"
+                            HeightRequest="52"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvertBoolConverter}}" />
+
+                    <!-- Cancelar -->
+                    <Button Text="Cancelar"
+                            Command="{Binding CancelCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource TextSecondary}"
+                            FontSize="14"
+                            CornerRadius="12"
+                            HeightRequest="48"
+                            BorderColor="{StaticResource CardColor}"
+                            BorderWidth="1" />
+
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+</ContentPage>

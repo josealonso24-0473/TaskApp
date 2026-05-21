@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:TaskApp.Converters"
+             x:Class="TaskApp.App">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Converters available app-wide -->
+            <converters:BoolToStrikethroughConverter x:Key="BoolToStrikethroughConverter" />
+            <converters:StringToBoolConverter        x:Key="StringToBoolConverter" />
+            <converters:InvertBoolConverter          x:Key="InvertBoolConverter" />
+        </ResourceDictionary>
+    </Application.Resources>
+
+</Application>

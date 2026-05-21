@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TaskApp.ViewModels"
+             xmlns:model="clr-namespace:TaskApp.Models"
+             x:Class="TaskApp.Views.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="{Binding Title}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <!-- Colors -->
+            <Color x:Key="PrimaryColor">#1A1A2E</Color>
+            <Color x:Key="AccentColor">#E94560</Color>
+            <Color x:Key="CardColor">#16213E</Color>
+            <Color x:Key="TextPrimary">#EAEAEA</Color>
+            <Color x:Key="TextSecondary">#8892B0</Color>
+            <Color x:Key="SuccessColor">#00B4D8</Color>
+            <Color x:Key="CompletedColor">#4A4E69</Color>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IsVisible="False" />
+    </Shell.BackButtonBehavior>
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          BackgroundColor="{StaticResource PrimaryColor}">
+
+        <!-- ── Header ── -->
+        <VerticalStackLayout Grid.Row="0" Padding="24,48,24,16" Spacing="4">
+            <Label Text="✓ TaskApp"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource AccentColor}" />
+            <Label Text="Gestiona tus tareas diarias"
+                   FontSize="13"
+                   TextColor="{StaticResource TextSecondary}" />
+        </VerticalStackLayout>
+
+        <!-- ── Task List ── -->
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsBusy}"
+                     Command="{Binding LoadTasksCommand}">
+
+            <CollectionView ItemsSource="{Binding Tasks}"
+                            SelectionMode="None"
+                            EmptyView="No tienes tareas aún. ¡Agrega una!"
+                            Margin="16,0">
+
+                <CollectionView.EmptyViewTemplate>
+                    <DataTemplate>
+                        <VerticalStackLayout HorizontalOptions="Center"
+                                             VerticalOptions="Center"
+                                             Spacing="12"
+                                             Padding="32">
+                            <Label Text="📋"
+                                   FontSize="48"
+                                   HorizontalOptions="Center" />
+                            <Label Text="No tienes tareas aún"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   HorizontalOptions="Center" />
+                            <Label Text="Toca el botón + para agregar tu primera tarea"
+                                   FontSize="13"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.EmptyViewTemplate>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:TaskItem">
+                        <SwipeView>
+
+                            <!-- Swipe: Eliminar -->
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Eliminar"
+                                               BackgroundColor="{StaticResource AccentColor}"
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}},
+                                                         Path=DeleteTaskCommand}"
+                                               CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <!-- Swipe: Editar -->
+                            <SwipeView.LeftItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Editar"
+                                               BackgroundColor="{StaticResource SuccessColor}"
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}},
+                                                         Path=SelectTaskCommand}"
+                                               CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.LeftItems>
+
+                            <!-- Card -->
+                            <Border Margin="0,6"
+                                    BackgroundColor="{StaticResource CardColor}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 12">
+                                <Grid ColumnDefinitions="Auto,*,Auto"
+                                      Padding="16,14"
+                                      ColumnSpacing="12">
+
+                                    <!-- Checkbox -->
+                                    <CheckBox Grid.Column="0"
+                                              IsChecked="{Binding IsCompleted}"
+                                              Color="{StaticResource AccentColor}"
+                                              VerticalOptions="Center"
+                                              Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}},
+                                                        Path=ToggleCompleteCommand}"
+                                              CommandParameter="{Binding .}" />
+
+                                    <!-- Text -->
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         Spacing="2"
+                                                         VerticalOptions="Center">
+                                        <Label Text="{Binding Name}"
+                                               FontSize="15"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource TextPrimary}"
+                                               TextDecorations="{Binding IsCompleted,
+                                                   Converter={StaticResource BoolToStrikethroughConverter}}"
+                                               MaxLines="1"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Description}"
+                                               FontSize="12"
+                                               TextColor="{StaticResource TextSecondary}"
+                                               MaxLines="2"
+                                               LineBreakMode="TailTruncation"
+                                               IsVisible="{Binding Description,
+                                                   Converter={StaticResource StringToBoolConverter}}" />
+                                        <Label Text="{Binding CreatedAt, StringFormat='{0:dd MMM yyyy}'}"
+                                               FontSize="10"
+                                               TextColor="{StaticResource CompletedColor}" />
+                                    </VerticalStackLayout>
+
+                                    <!-- Edit arrow -->
+                                    <ImageButton Grid.Column="2"
+                                                 Source="chevron_right.png"
+                                                 WidthRequest="20"
+                                                 HeightRequest="20"
+                                                 Opacity="0.4"
+                                                 VerticalOptions="Center"
+                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}},
+                                                           Path=SelectTaskCommand}"
+                                                 CommandParameter="{Binding .}" />
+                                </Grid>
+                            </Border>
+
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- ── FAB Add Button ── -->
+        <Button Grid.Row="2"
+                Text="+ Nueva Tarea"
+                Command="{Binding AddTaskCommand}"
+                BackgroundColor="{StaticResource AccentColor}"
+                TextColor="White"
+                FontAttributes="Bold"
+                FontSize="15"
+                CornerRadius="28"
+                HeightRequest="56"
+                Margin="24,16,24,32"
+                Shadow="{Shadow Brush={StaticResource AccentColor},
+                         Offset='0,4', Radius=16, Opacity=0.5}" />
+
+    </Grid>
+</ContentPage>
